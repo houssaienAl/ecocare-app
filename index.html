@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EcoCare : empreinte carbone des prescriptions</title>
+<meta name="description" content="Comparer l'empreinte carbone des médicaments en France pour aider à l'éco-prescription.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0f6fbd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EcoCare">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar gutter"><div class="wrap">
+  <a href="#compare" class="brand" data-keep>Eco<span>Care</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Compare</a>
+    <a href="#calc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Calculator</a>
+    <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data</a>
+    <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>About</a>
+  </nav>
+  <button class="lang" id="lang" type="button" data-keep>English</button>
+</div></div>
+
+<div class="hero gutter" id="hero"><div class="wrap">
+  <svg class="hero-art" viewBox="0 0 340 260" aria-hidden="true">
+    <path d="M42 118C30 58 92 8 158 18s98 44 132 96-6 128-84 130S56 190 42 118Z" fill="#16b4ee"/>
+    <path d="M232 60c36-22 88 0 94 48s-28 76-62 66-34-40-48-58 -14-42 16-56Z" fill="#ffc94d"/>
+    <g transform="rotate(-38 168 136)">
+      <rect x="82" y="100" width="172" height="72" rx="36" fill="#fff"/>
+      <path d="M168 100h50a36 36 0 0 1 0 72h-50Z" fill="#0a2540"/>
+      <rect x="104" y="113" width="46" height="9" rx="4.5" fill="#d6e2ee"/>
+    </g>
+    <path d="M196 214c-8-46 22-78 78-80 4 54-26 88-78 80Z" fill="#2fb583"/>
+    <path d="M190 228c14-32 34-54 62-72" fill="none" stroke="#0b7a55" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <h1>Compare the carbon footprint <span>of medicines</span></h1>
+  <form class="search" id="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="find" type="text" placeholder="Name of a medicine" aria-label="Name of a medicine" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="cam" id="photoBtn" aria-label="Find a medicine from a photo" title="Find a medicine from a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+    <input type="file" id="photo" accept="image/*" hidden>
+    <button type="submit" aria-label="Search">Search</button>
+    <ul class="sugg" id="sugg" hidden></ul>
+  </form>
+  <p class="photo-msg" id="photoMsg" role="status" hidden></p>
+  <div class="chips" id="chips"></div>
+</div></div>
+
+<main class="gutter"><div class="wrap">
+
+  <!-- COMPARE -->
+  <section class="view" id="compare">
+    <div class="controls" id="cmpTop">
+      <label class="field">Medicine compared <select id="grp"></select></label>
+      <label class="field"><span id="nLabel">Number of doses</span> <input type="number" id="nDoses" min="1" value="1" inputmode="numeric"></label>
+    </div>
+    <div class="answer" id="answer" role="status"></div>
+    <ol class="opts" id="cmp"></ol>
+    <p class="note">Tap an option to see its details and source. <b>Study</b> means a published value, <b>Estimate</b> means calculated by us.</p>
+    <p class="advice">A lower footprint does not mean a better treatment. Only a health professional can choose or change a medicine.</p>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="view" id="calc" hidden>
+    <h1>Carbon score calculator</h1>
+    <p class="note">Follows the French "score carbone médicament" (DGE / Ecovamed, January 2025). Add each life-cycle stage of one box, give each a data-quality note, and the uncertainty is added as a quadratic sum.</p>
+
+    <div class="result" id="result">
+      <div><small>Score per box</small><b id="rBox">–</b><small id="rRaw"></small></div>
+      <div><small>Per dose</small><b id="rDose">–</b></div>
+      <div><small>Full treatment</small><b id="rTreat">–</b><small id="rKm"></small></div>
+      <button id="add">Add to comparison</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <fieldset>
+          <legend>Medicine</legend>
+          <label class="stack">Name <input type="text" id="name" value="Example: morphine 100 mg IV bag"></label>
+          <label>Method <select id="mode"><option value="lca">Life cycle (DGE / Ecovamed)</option><option value="money">Price-based estimate</option></select></label>
+          <label>Units per box <input type="number" id="perBox" min="1" value="1" inputmode="numeric"></label>
+          <div class="row"><button class="small quiet" id="exMorph">Load morphine example</button><button class="small quiet" id="clear">Clear stages</button></div>
+        </fieldset>
+        <fieldset id="lca">
+          <legend>Emissions per box</legend>
+          <div class="stage head"><span>Stage</span><span>kgCO₂e</span><span>Quality</span></div>
+          <div id="stages"></div>
+          <p class="note">Quality: 1 measured (6.5%), 2 reliable (15%), 3 extrapolated (25%), 4 approximate (50%), 5 order of magnitude (100%).</p>
+        </fieldset>
+        <fieldset id="money" hidden>
+          <legend>Price-based estimate</legend>
+          <label>Price per box (€) <input type="number" id="price" step="any" min="0" placeholder="0" inputmode="decimal"></label>
+          <p class="note">194 kgCO₂e per €1,000 (ADEME Base Empreinte, March 2025). An economic factor has quality note 5, so 100% uncertainty.</p>
+        </fieldset>
+      </div>
+      <div>
+        <fieldset>
+          <legend>Fill a stage from default factors</legend>
+          <label class="stack">Active ingredient <select id="api"></select></label>
+          <label>mg per unit <input type="number" id="apiMg" min="0" step="any" value="1000" inputmode="decimal"></label>
+          <button class="small" id="apiFill">Fill "Active ingredient"</button>
+          <hr>
+          <label class="stack">Packaging <select id="pack"></select></label>
+          <label>Made in <select id="region"><option value="0">Europe</option><option value="1">Outside Europe</option></select></label>
+          <label><span id="packUnit">Grams per box</span> <input type="number" id="packQty" min="0" step="any" value="10" inputmode="decimal"></label>
+          <button class="small" id="packFill">Fill "Packaging"</button>
+        </fieldset>
+        <fieldset>
+          <legend>Prescription</legend>
+          <label>Units per dose <input type="number" id="perDose" min="0" step="any" value="1" inputmode="decimal"></label>
+          <label>Doses per day <input type="number" id="perDay" min="0" step="any" value="1" inputmode="decimal"></label>
+          <label>Treatment days <input type="number" id="days" min="0" step="any" value="7" inputmode="decimal"></label>
+        </fieldset>
+        <h2>Breakdown by stage</h2>
+        <div id="breakdown" class="note"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section class="view" id="data" hidden>
+    <h1>Medicine carbon data</h1>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search a medicine, form or route" aria-label="Search">
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <p class="note" id="count"></p>
+    <ul class="cards" id="rows"></ul>
+
+    <details class="import" id="import">
+      <summary>Add your own data</summary>
+      <p class="note">Import a CSV or JSON file, or paste the rows below. Your entries appear in the list, the comparisons and the calculator helpers, marked "Yours". They are kept in this browser only, so send the file to the team to add it for everyone.</p>
+      <label class="stack">File <input type="file" id="file" accept=".csv,.json,text/csv,application/json"></label>
+      <label class="stack">Or paste CSV <textarea id="paste" rows="5" placeholder="name,category,form,route,strength,value_low_g,value_high_g,unit,comparison_group,scope,country,year,source_name,source_url,note"></textarea></label>
+      <div class="row"><button id="doImport">Import</button><button class="quiet" id="copyTpl">Copy CSV template</button><button class="quiet" id="exportMine">Copy my data as CSV</button><button class="quiet danger" id="wipe">Remove my data</button></div>
+      <p class="status" id="importMsg" role="status"></p>
+      <p class="note">Columns: <code data-keep>name</code> and <code data-keep>category</code> are required. <code data-keep>value_low_g</code> / <code data-keep>value_high_g</code> are gCO₂e per <code data-keep>unit</code> (dose, device, box…). Rows with the same <code data-keep>comparison_group</code> are compared together, also with published groups of the same name.</p>
+    </details>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" id="about" hidden>
+    <h1>Reducing the carbon footprint of prescriptions</h1>
+    <p>EcoCare helps clinicians compare medically appropriate treatments by their CO₂e impact, starting with intensive care. It informs clinical judgement and never replaces it.</p>
+    <p class="note" data-keep>ESILV Groupe 167 • Centre Hospitalier Delafontaine</p>
+    <div class="stats" id="stats"></div>
+    <h2>Five principles of eco-prescription</h2>
+    <p class="note"><span data-keep>Bounoure et al., <i>Annales Pharmaceutiques Françaises</i></span> (2025), built on the Ecovamed database with OMEDIT Normandie. They apply at equal quality of care.</p>
+    <div class="principles" id="cards"></div>
+    <h2>Photos</h2>
+    <p>When you take a photo of a box, the text is read on your device. The photo is never sent or stored.</p>
+    <h2>Sources</h2>
+    <ul class="sources" id="srcList"></ul>
+    <p class="note">Prototype. Values come from studies with different scopes, so compare within a group, not across groups. Estimates add a UK model for making the medicine to French values for giving it, and have not been checked by the hospital pharmacy. French product names: <a href="https://base-donnees-publique.medicaments.gouv.fr" target="_blank" rel="noopener" data-keep>Base de données publique des médicaments</a>, updated 3 November 2026.</p>
+  </section>
+</div></main>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="quiet" id="sheetClose" aria-label="Close"><span data-keep>✕</span></button></div>
+  <div id="sheetBody"></div>
+</dialog>
+
+<script src="data.js" charset="utf-8"></script>
+<script src="fr.js" charset="utf-8"></script>
+<script src="app.js" charset="utf-8"></script>
+<script src="photo.js" charset="utf-8"></script>
+<script>
+  // Offline + installable on GitHub Pages (https) and local testing. Inside Claude it silently does nothing.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
