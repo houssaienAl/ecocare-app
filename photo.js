@@ -43,11 +43,12 @@ if (typeof document !== "undefined") {
     .then(async w => { await w.setParameters({ tessedit_pageseg_mode: "11" }); return w; }) // 11: words scattered on a box, not a page
     .catch(e => { reader = null; throw e; });
 
-  // Tried in this order until a name is found: [degrees, dark text only]. The second ignores colours; the last ones are for tilted, sideways and upside-down boxes.
-  const TRIES = [[0], [0, true], [90], [270], [-20], [20], [180]];
-  // the photo, 1600 px on its long side (small photos are enlarged), turned by `deg`
-  function draw(bitmap, deg, dark) {
-    const k = 1600 / Math.max(bitmap.width, bitmap.height), w = bitmap.width * k, h = bitmap.height * k;
+  // Tried in this order until a name is found: [long side in pixels, degrees, dark text only].
+  // Small pictures read large letters best (57 of 64 test boxes at 400 px) and are fast; 1600 px is for small print. Then sideways, tilted and upside-down boxes.
+  const TRIES = [[400, 0], [1600, 0], [800, 0], [600, 0, true], [600, 90], [600, 270], [600, -20], [600, 20], [600, 180], [1600, 90], [1600, 270], [1600, -20], [1600, 20]];
+  // the photo resized and turned by `deg`
+  function draw(bitmap, size, deg, dark) {
+    const k = size / Math.max(bitmap.width, bitmap.height), w = bitmap.width * k, h = bitmap.height * k;
     const a = deg * Math.PI / 180, cos = Math.abs(Math.cos(a)), sin = Math.abs(Math.sin(a));
     const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: !!dark });
     c.width = w * cos + h * sin; c.height = w * sin + h * cos;
@@ -71,8 +72,8 @@ if (typeof document !== "undefined") {
       try { worker = await loadReader(); } catch { return status(t("The photo reader couldn't be loaded. Check your internet connection, or type the name.")); }
       const vocab = vocabulary(ALL.filter(d => !TECHNICAL.includes(d.cat)), BRANDS, toFrench);
       let names = [];
-      for (const [deg, dark] of TRIES) {
-        names = medicinesIn((await worker.recognize(draw(bitmap, deg, dark))).data.text, vocab);
+      for (const [size, deg, dark] of TRIES) {
+        names = medicinesIn((await worker.recognize(draw(bitmap, size, deg, dark))).data.text, vocab);
         if (names.length) break;
       }
       if (!names.length) return status(t("No known medicine found on this photo. Take it closer with the name flat and well lit, or type the name. It may also be a medicine we have no data for yet."));
