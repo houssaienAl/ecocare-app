@@ -115,11 +115,20 @@ const showGroup = g => { $("grp").value = g; renderCmp(); $("sugg").hidden = tru
 const choose = x => { $("find").value = ""; $("sugg").hidden = true; $("find").blur(); x.grp ? showGroup(x.grp) : openSheet(x.d); };
 function suggest(words = [$("find").value]) { // photo.js passes the names it read
   const qs = words.map(w => fold(w.trim())).filter(w => w.length > 1);
-  const hit = list => fold(list.flatMap(d => [d.name, d.form, d.grp, d.fr?.[0], BRANDS[d.name.split(" ")[0]]]).flatMap(x => x ? [x, t(x)] : []).join(" "));
-  const match = list => { const text = hit(list); return qs.some(q => text.includes(q)); };
+  // French brands and substances (names.js) that start like the search: DOLIPRANE leads to paracetamol
+  const products = [...new Set(qs.flatMap(q => q.length < 3 ? [] : FR_NAMES.filter(([w]) => w.startsWith(q)).slice(0, 20)).flatMap(r => r[2]))].map(i => FR_PRODUCTS[i]);
+  const hit = list => fold(list.flatMap(d => [d.name, d.form, d.grp, d.fr?.[0]]).flatMap(x => x ? [x, t(x)] : []).join(" "));
+  const match = (list, terms) => { const text = hit(list); return terms.some(q => text.includes(q)); };
   const groups = [...$("grp").options].map(o => ({ grp: o.value, title: o.text, list: ALL.filter(d => d.grp === o.value && d.g) }));
-  found = !qs.length ? [] : [...groups.filter(g => match(g.list)).map(g => ({ ...g, sub: t("{0} options to compare", g.list.length) })),
-    ...ALL.filter(d => !(d.grp && d.g) && !TECHNICAL.includes(d.cat) && match([d])).map(d => ({ d, title: t(d.name), sub: [t(d.form), val(d)].filter(Boolean).join(" · ") }))].slice(0, 8);
+  const ours = terms => [...groups.filter(g => match(g.list, terms)).map(g => ({ ...g, sub: t("{0} options to compare", g.list.length) })),
+    ...ALL.filter(d => !(d.grp && d.g) && !TECHNICAL.includes(d.cat) && match([d], terms)).map(d => ({ d, title: t(d.name), sub: [t(d.form), val(d)].filter(Boolean).join(" · ") }))];
+  // a product with one substance that we have data for leads to that data; the others are shown as "no carbon data yet"
+  const covered = p => p[3] && ours([p[3]]).length;
+  const others = products.filter(p => !covered(p)).map(p => ({
+    d: { name: p[1], none: true, fr: [p[1], p[2]], note: t("Active substance: {0}. No carbon footprint is available yet for this medicine.", p[0]) + " " + t("Source: Base de données publique des médicaments, update of {0}.", FR_NAMES_UPDATED.split("-").reverse().join("/")) },
+    title: p[1], sub: p[0] + " · " + t("No carbon data yet") }));
+  const seen = new Set();
+  found = !qs.length ? [] : [...ours([...qs, ...products.map(p => p[3]).filter(Boolean)]), ...others].filter(x => !seen.has(x.grp || x.title) && seen.add(x.grp || x.title)).slice(0, 8);
   $("sugg").innerHTML = found.map((x, i) => `<li><button type="button" data-i="${i}">${esc(x.title)}<small>${esc(x.sub)}</small></button></li>`).join("")
     || `<li><p>${t("No medicine matches your search.")}</p></li>`;
   $("sugg").hidden = !qs.length;

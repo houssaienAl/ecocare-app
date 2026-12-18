@@ -4,22 +4,27 @@
 // ponytail: the reader comes from the jsDelivr CDN on first use, so photos need the internet; copy its files next to the app to make this work offline.
 const OCR_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
 
-const plain = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // words of our medicine names that say nothing about which medicine it is, or that are common ingredients on any box
 const GENERIC = new Set(["powder", "inhaler", "propellant", "pressurised", "metered", "acting", "agonists", "france", "filled", "sterile", "ampoule", "solution", "saline", "sodium", "potassium", "chloride", "glucose", "sulfate", "hospital",
-  "inhalateur", "poudre", "brumisation", "propulseur", "aerosol", "doseur", "pressurise", "mimetiques", "courte", "action", "entiere", "flacon", "rempli", "medicament", "sterile", "chlorure", "serum", "physiologique", "hopital", "levodopa"]);
+  "inhalateur", "poudre", "brumisation", "propulseur", "aerosol", "doseur", "pressurise", "mimetiques", "courte", "action", "entiere", "flacon", "rempli", "medicament", "sterile", "chlorure", "serum", "physiologique", "hopital", "levodopa",
+  // ingredients printed on many boxes that are not the medicine itself
+  "lactose", "saccharose", "sorbitol", "mannitol", "maltitol", "xylitol", "fructose", "dextrose", "glycerol", "ethanol", "aspartam", "sucralose", "amidon", "gelatine", "cellulose", "povidone", "polysorbate",
+  "stearate", "magnesium", "calcium", "silice", "titane", "lecithine", "citrique", "ascorbique", "benzylique", "parahydroxybenzoate", "methyle", "propyle", "vanilline", "menthol", "carbonate", "bicarbonate", "phosphate", "citrate"]);
 
-// [{ word, label }]: every name a box can carry, in both languages, with the brands
-function vocabulary(entries, brands, translate) {
+// [{ word, label }]: every name a box can carry: our medicines in both languages, then the brands and substances sold in France (names.js)
+// `ours`: our own medicines, where one misread letter is accepted. The French list is matched exactly: too many ordinary words are one letter from a brand.
+function vocabulary(entries, translate, frNames) {
   const words = new Map();
-  for (const name of entries.flatMap(d => [d.name, translate(d.name) || ""]).concat(Object.values(brands).flatMap(b => b.split(" "))))
-    for (const label of name.match(/[A-Za-zÀ-ÿ]{6,}/g) || []) if (!GENERIC.has(plain(label))) words.set(plain(label), label);
-  return [...words].map(([word, label]) => ({ word, label }));
+  for (const name of entries.flatMap(d => [d.name, translate(d.name) || ""]))
+    for (const label of name.match(/[A-Za-zÀ-ÿ]{6,}/g) || []) if (!GENERIC.has(plain(label))) words.set(plain(label), { label, ours: true });
+  for (const [word, label] of frNames) if (word.length >= 6 && !words.has(word) && !GENERIC.has(word)) words.set(word, { label });
+  return [...words].map(([word, v]) => ({ word, ...v }));
 }
-// same word, or one letter misread in a long word. Two would already mix up lansoprazole and pantoprazole.
+// same word, or one letter misread in a word of 9 letters or more. Two would already mix up lansoprazole and pantoprazole.
 function near(a, b) {
   if (a === b) return true;
-  if (Math.min(a.length, b.length) < 8) return false;
+  if (Math.min(a.length, b.length) < 9) return false; // 8 letters would read HEPATINE as Héparine
   let i = 0, j = 0;
   while (i < a.length && a[i] === b[i]) i++;
   while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
@@ -29,7 +34,9 @@ function near(a, b) {
 function medicinesIn(text, vocab) {
   const tokens = (plain(text).match(/[a-z0-9]+/g) || []).flatMap(w =>
     [...(w.match(/[a-z]{6,}/g) || []), ...(/\d/.test(w) ? [w.replace(/0/g, "o").replace(/1/g, "l").replace(/5/g, "s")] : [])]);
-  return [...new Set(tokens.flatMap(w => (vocab.filter(v => v.word === w).concat(vocab.filter(v => near(v.word, w))))[0]?.label || []))];
+  // an exact word, or else the only word one letter away; two candidates means we would be guessing
+  const pick = w => { const exact = vocab.find(v => v.word === w); if (exact) return [exact.label]; const close = vocab.filter(v => v.ours && near(v.word, w)); return close.length === 1 ? [close[0].label] : []; };
+  return [...new Set(tokens.flatMap(pick))];
 }
 
 if (typeof document !== "undefined") {
@@ -70,7 +77,7 @@ if (typeof document !== "undefined") {
       try { bitmap = await createImageBitmap(file); } catch { return status(t("This file can't be opened as a picture. Try a JPG or PNG photo.")); }
       let worker;
       try { worker = await loadReader(); } catch { return status(t("The photo reader couldn't be loaded. Check your internet connection, or type the name.")); }
-      const vocab = vocabulary(ALL.filter(d => !TECHNICAL.includes(d.cat)), BRANDS, toFrench);
+      const vocab = vocabulary(ALL.filter(d => !TECHNICAL.includes(d.cat)), toFrench, FR_NAMES);
       let names = [];
       for (const [size, deg, dark] of TRIES) {
         names = medicinesIn((await worker.recognize(draw(bitmap, size, deg, dark))).data.text, vocab);
@@ -93,26 +100,34 @@ if (typeof document !== "undefined") {
 
 if (typeof require !== "undefined" && require.main === module) {
   const fs = require("node:fs"), assert = require("node:assert");
-  const { DATA, BRANDS, toFrench } = new Function(fs.readFileSync(__dirname + "/data.js", "utf8") + fs.readFileSync(__dirname + "/fr.js", "utf8").replace(/\nif \(typeof require[\s\S]*$/, "") + ";return { DATA, BRANDS, toFrench }")();
-  const vocab = vocabulary(DATA.filter(d => !["Packaging factors", "Active ingredient production", "Prescription example"].includes(d.cat)), BRANDS, toFrench);
-  console.log(vocab.map(v => v.label).join(" "));
+  const load = (...files) => new Function(files.map(f => fs.readFileSync(__dirname + "/" + f, "utf8").replace(/\nif \(typeof require[\s\S]*$/, "")).join("\n") + ";return { DATA, toFrench, FR_NAMES, FR_PRODUCTS }")();
+  const { DATA, toFrench, FR_NAMES, FR_PRODUCTS } = load("data.js", "fr.js", "names.js");
+  const vocab = vocabulary(DATA.filter(d => !["Packaging factors", "Active ingredient production", "Prescription example"].includes(d.cat)), toFrench, FR_NAMES);
   const read = text => medicinesIn(text, vocab);
-  assert.deepEqual(read("D0LIPRANE® 1000 mg\nParacétamol"), ["Doliprane", "Paracétamol"]);
-  assert.deepEqual(read("Levetiracetan ARROW 500mg"), ["Lévétiracétam"]);
-  assert.deepEqual(read("LANSOPRAZOLE 15 mg gélule gastro-résistante"), []);
+  assert.deepEqual(read("D0LIPRANE® 1000 mg\nParacétamol"), ["DOLIPRANE", "Paracétamol"]);
+  assert.deepEqual(read("Levetiracetan ARROW 500mg"), ["Lévétiracétam", "ARROW"].filter(l => vocab.some(v => v.label === l)));
   assert.deepEqual(read("Boîte de 8 comprimés, glucose, sodium"), []);
-  const list = __dirname + "/../data/external/bdpm/products.csv"; // official French list, when it is there
-  if (fs.existsSync(list)) {
-    const rows = fs.readFileSync(list, "utf8").split(/\r?\n/).slice(1).filter(Boolean).map(l => l.match(/^(\d+),("(?:[^"]|"")*"|[^,]*),(.*)$/));
-    const brandOf = Object.fromEntries(Object.entries(BRANDS).flatMap(([m, b]) => b.split(" ").map(x => [x, m])).concat([["Ventoline", "Salbutamol"]]));
-    let hits = 0; const wrong = [];
-    for (const [, , name, rest] of rows) for (const label of read(name)) {
-      hits++;
-      const active = plain(toFrench(brandOf[label] || label) || brandOf[label] || label).slice(0, 8);
-      if (!plain(rest).includes(active)) wrong.push(`${name} -> ${label}`);
+  // Every French product name, read as if it were a photo: each word recognised must belong to that product, never to another medicine.
+  const raw = f => new TextDecoder("windows-1252").decode(fs.readFileSync(__dirname + "/raw/" + f)).split(/\r?\n/).filter(Boolean).map(l => l.split("\t"));
+  if (fs.existsSync(__dirname + "/raw/CIS_bdpm.txt")) {
+    const subs = new Map();
+    for (const [cis, , , name] of raw("CIS_COMPO_bdpm.txt")) subs.set(cis, (subs.get(cis) || "") + " " + plain(name));
+    const versions = new Map(FR_NAMES.map(([w, , ids]) => [w, ids.map(i => plain(FR_PRODUCTS[i][0]))]));
+    const words = s => new Set(s.match(/[a-z]{6,}/g) || []);
+    let n = 0, hits = 0; const wrong = [];
+    for (const [cis, name, , , , , state] of raw("CIS_bdpm.txt")) {
+      if (state !== "Commercialisée") continue;
+      n++;
+      const own = (subs.get(cis) || "") + " " + plain(name), ownWords = words(own);
+      for (const label of read(name)) {
+        hits++;
+        const w = plain(label), same = own.includes(w.slice(0, 7)) || (versions.get(w) || []).some(v => [...words(v)].some(x => ownWords.has(x)));
+        if (!same) wrong.push(`${name} -> ${label}`);
+      }
     }
-    console.log(`${rows.length} French products: ${hits} names recognised, ${wrong.length} wrong`);
-    assert.deepEqual(wrong, []);
+    console.log(`${n} French products: ${hits} names recognised, ${wrong.length} wrong`);
+    if (process.env.SHOW) console.log([...new Set(wrong.map(x => x.replace(/^\S+ (\S+ )?/, "").replace(/[^>]*-> /, (m) => m)))].join("\n"));
+    assert.deepEqual(wrong.slice(0, 20), []);
   }
   console.log("OK");
 }

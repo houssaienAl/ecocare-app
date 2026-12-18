@@ -51,12 +51,6 @@ const est = (name, form, route, strength, make, give, fr, more = {}) => ({
   country: "UK model for making it, French values for giving it", ...more,
 });
 
-// French brand names that also find the medicine in the search (checked in the official French medicines database)
-const BRANDS = {
-  "Paracetamol": "Doliprane Dafalgan Efferalgan", "Levetiracetam": "Keppra", "Linezolid": "Zyvoxid", "Metronidazole": "Flagyl", "Levofloxacin": "Tavanic",
-  "Fluconazole": "Triflucan", "Ciprofloxacin": "Ciflox", "Pantoprazole": "Inipomp Eupantol", "Propofol": "Diprivan",
-};
-
 const DATA = [
   // ---- intensive care: published studies
   { cat: "Intensive care", name: "Paracetamol 1 g", form: "Tablet", route: "Oral", strength: "1 g", g: [38, 38], grp: "Paracetamol 1 g, by route", src: "apf" },

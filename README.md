@@ -23,6 +23,7 @@ It then opens like an app and works offline.
 | `data.js` | All published data and sources. **Add a medicine here.** |
 | `fr.js` | The French texts. The app opens in French, with an English button. Run `node fr.js` after adding data: it lists missing French texts |
 | `app.js` | Comparison, calculator, data list and import |
+| `names.js` | The 3,500 French medicines the search and photo recognise (brands and substances), from the official Base de données publique des médicaments. Built by `build-names.js`: download the two files it names into `raw/` each month, then run `node build-names.js` |
 | `photo.js` | Finds a medicine from a photo of its box. The text is read on the device with Tesseract.js (Apache-2.0), loaded from jsDelivr on first use, so this part needs the internet. Run `node photo.js` to check the names |
 | `sw.js` | Offline support. Bump `CACHE` after each change |
 | `manifest.webmanifest`, `icon-*.png` | Makes it installable |
@@ -48,7 +49,7 @@ When no study gives a value, `est()` in `data.js` adds two parts: making the med
 - Bouvet et al. 2024, Can J Anaesth (Lyon, administration materials). https://doi.org/10.1007/s12630-024-02852-9
 - de Sainte Marie et al. 2026, J Clim Change Health (Marseille, administration materials). https://doi.org/10.1016/j.joclim.2026.100757
 - De Jaegher et al. 2026, J Antimicrob Chemother (ciprofloxacin). https://doi.org/10.1093/jac/dkag163
-- Base de données publique des médicaments, updated 3 November 2026 (French product names and CIS codes). https://base-donnees-publique.medicaments.gouv.fr
+- Base de données publique des médicaments, update of 30 November 2026 (French product names, substances and CIS codes), Licence Ouverte. Reused without endorsement by the ANSM, the HAS or the UNCAM. https://base-donnees-publique.medicaments.gouv.fr
 
 - Bounoure et al. 2025, *L'éco-prescription*, Annales Pharmaceutiques Françaises. https://doi.org/10.1016/j.pharma.2025.10.003
 - Ecovamed × The Shift Project 2025, emissions of active ingredients.
