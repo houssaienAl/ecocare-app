@@ -1,5 +1,5 @@
 // EcoCare offline support. Bump CACHE when you change a file so phones pick up the new version.
-const CACHE = "ecocare-v9";
+const CACHE = "ecocare-v10";
 const FILES = ["./", "index.html", "style.css", "data.js", "fr.js", "names.js", "app.js", "photo.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

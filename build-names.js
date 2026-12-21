@@ -1,17 +1,21 @@
-// Builds names.js, the list of medicines sold in France, from the official files of the Base de données publique des médicaments.
-// Monthly update: download CIS_bdpm.txt and CIS_COMPO_bdpm.txt from https://base-donnees-publique.medicaments.gouv.fr/telechargement
+// Builds names.js (medicines sold in France, for the search and the photo reader) and codes.json (box barcode -> medicine)
+// from the official files of the Base de données publique des médicaments.
+// Monthly update: download CIS_bdpm.txt, CIS_COMPO_bdpm.txt and CIS_CIP_bdpm.txt from https://base-donnees-publique.medicaments.gouv.fr/telechargement
 // into raw/ (not published), set UPDATED below to the date shown on that page, then run: node build-names.js
 // Licence Ouverte: names are copied as written; the app cites the source and this date.
 const fs = require("node:fs");
 const UPDATED = "2026-11-30";
 
-const read = f => new TextDecoder("windows-1252").decode(fs.readFileSync(__dirname + "/raw/" + f)).split(/\r?\n/).filter(Boolean).map(l => l.split("\t"));
+// the files are UTF-8 or Windows-1252 depending on the file
+const decode = b => { try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { return new TextDecoder("windows-1252").decode(b); } };
+const read = f => decode(fs.readFileSync(__dirname + "/raw/" + f)).split(/\r?\n/).filter(Boolean).map(l => l.split("\t"));
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // salt and hydrate words, so that "CHLORHYDRATE DE MORPHINE" and "MORPHINE (SULFATE DE)" are both "morphine"
 const SALT = /\b(chlorhydrate|dichlorhydrate|bromhydrate|sulfate|phosphate|acetate|tartrate|bitartrate|maleate|mesilate|fumarate|citrate|succinate|lactate|nitrate|besilate|tosilate|sodique|disodique|potassique|calcique|magnesique|de|d|du|base|anhydre|\w*hydrate)\b/g;
 const substance = s => plain(s).replace(/[()',]/g, " ").replace(SALT, " ").replace(/\s+/g, " ").trim();
 
-const marketed = read("CIS_bdpm.txt").filter(r => r[6] === "Commercialisée" && !/homéo/i.test(r[5]));
+const all = read("CIS_bdpm.txt");
+const marketed = all.filter(r => r[6] === "Commercialisée" && !/homéo/i.test(r[5]));
 const parts = new Map(); // CIS -> substances; the therapeutic fraction (FT) replaces its salt (SA) when given
 for (const [cis, , , name, , , nature, link] of read("CIS_COMPO_bdpm.txt")) {
   const p = parts.get(cis) || new Map(); parts.set(cis, p);
@@ -55,3 +59,16 @@ const FR_PRODUCTS = ${JSON.stringify(products).replace(/\],\[/g, "],\n[")};
 const FR_NAMES = ${JSON.stringify(rows).replace(/\],\[/g, "],\n[")};
 `);
 console.log(`${marketed.length} marketed products, ${rows.length} search words, ${products.length} products kept`);
+
+// Box codes. A French box carries its CIP13 code, in the square DataMatrix (as GTIN 0 + CIP13) and on older boxes as a bar code.
+// Product rows have the shape of FR_PRODUCTS in names.js. Every presentation is kept (except homeopathy), also those no longer sold: such boxes can still be in a cupboard. Loaded by the app on the first photo only.
+const byCis = new Map(all.filter(r => !/homéo/i.test(r[5])).map(r => [r[0], r[1]])); // homeopathic products: no carbon data, very long ingredient lists
+const coded = [], codeIndex = new Map(), codes = {};
+for (const [cis, , , , , , cip13] of read("CIS_CIP_bdpm.txt")) {
+  if (!/^\d{13}$/.test(cip13) || !byCis.has(cis)) continue;
+  const subs = subsOf(cis), text = subs.join(" + ");
+  if (!codeIndex.has(cis)) codeIndex.set(cis, coded.push([text, byCis.get(cis), cis, subs.length === 1 ? substance(text) : ""]) - 1);
+  codes[cip13] = codeIndex.get(cis);
+}
+fs.writeFileSync(__dirname + "/codes.json", JSON.stringify({ updated: UPDATED, products: coded, codes }));
+console.log(`${Object.keys(codes).length} box codes for ${coded.length} medicines`);

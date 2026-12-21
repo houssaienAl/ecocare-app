@@ -15,6 +15,8 @@ const FR = {
   "Read on the photo: {0}. Check that the name, form and strength match your box, then choose.": "Lu sur la photo : {0}. Vérifiez que le nom, la forme et le dosage correspondent à votre boîte, puis choisissez.",
   "The photo couldn't be read. Try again, or type the name.": "La photo n'a pas pu être lue. Réessayez, ou tapez le nom.",
   "Photos": "Photos", "When you take a photo of a box, the text is read on your device. The photo is never sent or stored.": "Quand vous photographiez une boîte, le texte est lu sur votre appareil. La photo n'est jamais envoyée ni enregistrée.",
+  "Box code {0}: {1}. Check that the comparison matches the strength of your box, then choose.": "Code de la boîte {0} : {1}. Vérifiez que la comparaison correspond au dosage de votre boîte, puis choisissez.",
+  "Box code {0} is not in the official French list. Reading the name instead…": "Le code {0} n'est pas dans la liste officielle française. Lecture du nom à la place…",
   "No carbon data yet": "Pas encore de donnée carbone",
   "Active substance: {0}. No carbon footprint is available yet for this medicine.": "Substance active : {0}. Aucune empreinte carbone n'est encore disponible pour ce médicament.",
   "Source: Base de données publique des médicaments, update of {0}.": "Source : Base de données publique des médicaments, mise à jour du {0}.",

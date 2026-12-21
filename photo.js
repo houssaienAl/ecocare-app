@@ -3,6 +3,16 @@
 // Check the matching against every French product name: node photo.js
 // ponytail: the reader comes from the jsDelivr CDN on first use, so photos need the internet; copy its files next to the app to make this work offline.
 const OCR_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+// zxing-wasm (MIT) reads the square DataMatrix and the bar code on the box; tried before the text, because a code names the exact box.
+const BARCODE_URL = "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/iife/reader/index.js";
+
+// The CIP13 code in what a barcode says: GS1 DataMatrix "01" + GTIN (0 + CIP13), or a plain 13-digit bar code. null unless its check digit is right.
+function cipIn(text) {
+  const code = text.match(/01(03400\d{9})/)?.[1].slice(1) ?? text.match(/^\D*(3400\d{9})\D*$/)?.[1];
+  if (!code) return null;
+  const sum = [...code.slice(0, 12)].reduce((s, d, i) => s + d * (i % 2 ? 3 : 1), 0);
+  return (10 - sum % 10) % 10 === +code[12] ? code : null;
+}
 
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // words of our medicine names that say nothing about which medicine it is, or that are common ingredients on any box
@@ -40,13 +50,25 @@ function medicinesIn(text, vocab) {
 }
 
 if (typeof document !== "undefined") {
-  let reader = null; // one worker, kept for the next photo
+  let reader = null, codeReader = null, codeList = null; // loaded once, kept for the next photo
   const status = text => { $("photoMsg").textContent = text; $("photoMsg").hidden = !text; };
-  const loadReader = () => reader ??= new Promise((ok, no) => {
+  const script = url => new Promise((ok, no) => {
     const s = document.createElement("script");
-    s.src = OCR_URL; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => no(new Error("reader"));
+    s.src = url; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => no(new Error(url));
     document.head.append(s);
-  }).then(() => Tesseract.createWorker("fra"))
+  });
+  const loadCodeReader = () => codeReader ??= script(BARCODE_URL).catch(e => { codeReader = null; throw e; });
+  const loadCodes = () => codeList ??= fetch("codes.json").then(r => { if (!r.ok) throw new Error("codes"); return r.json(); }).catch(e => { codeList = null; throw e; });
+  // the medicine of a box code in the photo: { product } when found, { unknown: code } when the code is not in the official list, null when no code
+  async function boxCode(file) {
+    let results;
+    try { await loadCodeReader(); results = await ZXingWASM.readBarcodes(file, { formats: ["DataMatrix", "EAN13"], tryHarder: true }); } catch { return null; }
+    const code = results.map(r => cipIn(r.text)).find(Boolean);
+    if (!code) return null;
+    const list = await loadCodes();
+    return code in list.codes ? { product: list.products[list.codes[code]], code } : { unknown: code };
+  }
+  const loadReader = () => reader ??= script(OCR_URL).then(() => Tesseract.createWorker("fra"))
     .then(async w => { await w.setParameters({ tessedit_pageseg_mode: "11" }); return w; }) // 11: words scattered on a box, not a page
     .catch(e => { reader = null; throw e; });
 
@@ -75,6 +97,13 @@ if (typeof document !== "undefined") {
     try {
       let bitmap;
       try { bitmap = await createImageBitmap(file); } catch { return status(t("This file can't be opened as a picture. Try a JPG or PNG photo.")); }
+      const box = await boxCode(file).catch(() => null);
+      if (box?.product) {
+        suggest([], [box.product]);
+        $("sugg").insertAdjacentHTML("afterbegin", `<li class="read"><p>${esc(t("Box code {0}: {1}. Check that the comparison matches the strength of your box, then choose.", box.code, box.product[1]))}</p></li>`);
+        return status("");
+      }
+      if (box?.unknown) status(t("Box code {0} is not in the official French list. Reading the name instead…", box.unknown));
       let worker;
       try { worker = await loadReader(); } catch { return status(t("The photo reader couldn't be loaded. Check your internet connection, or type the name.")); }
       const vocab = vocabulary(ALL.filter(d => !TECHNICAL.includes(d.cat)), toFrench, FR_NAMES);
@@ -107,6 +136,12 @@ if (typeof require !== "undefined" && require.main === module) {
   assert.deepEqual(read("D0LIPRANE® 1000 mg\nParacétamol"), ["DOLIPRANE", "Paracétamol"]);
   assert.deepEqual(read("Levetiracetan ARROW 500mg"), ["Lévétiracétam", "ARROW"].filter(l => vocab.some(v => v.label === l)));
   assert.deepEqual(read("Boîte de 8 comprimés, glucose, sodium"), []);
+  // box codes: GS1 DataMatrix with expiry, lot and serial; plain bar code; wrong check digit
+  assert.equal(cipIn("]d2010340093595583817281231" + "10AB12\u001d21XYZ"), "3400935955838");
+  assert.equal(cipIn("\u001d01034009359558381728123110AB12"), "3400935955838");
+  assert.equal(cipIn("3400935955838"), "3400935955838");
+  assert.equal(cipIn("3400935955839"), null);
+  assert.equal(cipIn("4006381333931"), null);
   // Every French product name, read as if it were a photo: each word recognised must belong to that product, never to another medicine.
   const raw = f => new TextDecoder("windows-1252").decode(fs.readFileSync(__dirname + "/raw/" + f)).split(/\r?\n/).filter(Boolean).map(l => l.split("\t"));
   if (fs.existsSync(__dirname + "/raw/CIS_bdpm.txt")) {
