@@ -111,6 +111,11 @@ const FR = {
   // ---- data: forms, routes, strengths
   "Tablet": "Comprimé", "Tablets": "Comprimés", "Capsule": "Gélule", "Oral liquid": "Solution buvable", "Oral solution": "Solution buvable", "Suppository": "Suppositoire",
   "Solution for infusion": "Solution pour perfusion", "Parenteral solution": "Solution injectable", "Infusion": "Perfusion", "IV bag": "Poche IV", "Glass ampoule": "Ampoule en verre", "Glass vial": "Flacon en verre",
+  "Capsules (2 × 300 mg)": "Gélules (2 × 300 mg)", "Drip, ampoule to dilute": "Perfusion, ampoule à diluer", "Drip, vial of powder": "Perfusion, flacon de poudre", "Intravenous or intramuscular": "Intraveineuse ou intramusculaire", "syringe": "seringue",
+  "The UK value is for esomeprazole. The French tablet is esomeprazole magnesium.": "La valeur britannique concerne l'ésoméprazole. Le comprimé français contient de l'ésoméprazole magnésique.",
+  "The UK value is for adrenaline tartrate. The French ampoule contains adrenaline.": "La valeur britannique concerne le tartrate d'adrénaline. L'ampoule française contient de l'adrénaline.",
+  "4,000 IU. The UK value includes the syringe.": "4 000 UI. La valeur britannique inclut la seringue.",
+  "Official French value for a prefilled syringe or pen: compress, disinfectant, sharps bin and waste. The syringe itself is counted in making the medicine.": "Valeur française officielle pour une seringue préremplie ou un stylo : compresse, désinfectant, collecteur et déchets. La seringue elle-même est comptée dans la fabrication.",
   "Drip, ready-to-use bag": "Perfusion, poche prête à l'emploi", "Drip, vial to dilute": "Perfusion, flacon à diluer", "Drip, bag or bottle": "Perfusion, poche ou flacon",
   "Injection, vial of powder": "Injection, flacon de poudre", "Injection, ampoule": "Injection, ampoule", "Syringe pump, ampoule": "Pousse-seringue, ampoule", "Syringe pump, vial": "Pousse-seringue, flacon",
   "Injectable vs tablet": "Injectable ou comprimé", "Inhaler without propellant": "Inhalateur sans gaz propulseur", "Pressurised inhaler": "Aérosol-doseur pressurisé", "Pressurised inhaler (HFA-134a)": "Aérosol-doseur pressurisé (HFA-134a)",
@@ -123,6 +128,10 @@ const FR = {
   // ---- data: names
   "Paracetamol": "Paracétamol", "Paracetamol 1 g": "Paracétamol 1 g", "Ciprofloxacin": "Ciprofloxacine", "Levetiracetam": "Lévétiracétam", "Linezolid": "Linézolide", "Metronidazole": "Métronidazole", "Levofloxacin": "Lévofloxacine",
   "Fluconazole": "Fluconazole", "Pantoprazole": "Pantoprazole", "Morphine": "Morphine", "Midazolam": "Midazolam", "Noradrenaline": "Noradrénaline", "Propofol": "Propofol",
+  "Clindamycin": "Clindamycine", "Esomeprazole": "Ésoméprazole", "Ondansetron": "Ondansétron", "Amoxicillin + clavulanic acid": "Amoxicilline + acide clavulanique", "Vancomycin": "Vancomycine",
+  "Gentamicin": "Gentamicine", "Furosemide": "Furosémide", "Hydrocortisone": "Hydrocortisone", "Enoxaparin": "Énoxaparine", "Ketamine": "Kétamine", "Fentanyl": "Fentanyl",
+  "Dexmedetomidine": "Dexmédétomidine", "Rocuronium": "Rocuronium", "Atracurium": "Atracurium", "Suxamethonium": "Suxaméthonium", "Adrenaline": "Adrénaline", "Dobutamine": "Dobutamine",
+  "Amiodarone": "Amiodarone", "Haloperidol": "Halopéridol",
   "Insulin": "Insuline", "Heparin": "Héparine", "Remifentanil": "Rémifentanil", "Vasopressin": "Vasopressine", "Piperacillin + tazobactam": "Pipéracilline + tazobactam", "Potassium chloride": "Chlorure de potassium",
   "Sodium chloride (saline)": "Chlorure de sodium (sérum physiologique)", "Glucose solution": "Solution de glucose",
   "Morphine sulfate 100 mg in 100 mL": "Sulfate de morphine 100 mg dans 100 mL", "Morphine 10 mg glass ampoule": "Morphine 10 mg, ampoule en verre", "Glass vial, 1 mL, filled with a sterile drug": "Flacon en verre de 1 mL, rempli d'un médicament stérile",
@@ -196,6 +205,7 @@ const FR = {
 const frNum = s => String(s).replace(/(\d),(?=\d{3}\b)/g, "$1 ").replace(/(\d)\.(?=\d)/g, "$1,");
 // Texts that data.js builds from numbers
 const FR_RULES = [
+  [/^([\d.,]+ (?:mg|µg|g)) in ([\d.,]+ mL)$/, (_, a, b) => `${frNum(a)} dans ${frNum(b)}`],
   [/^(.+) (kgCO2e|quality)$/, (_, stage, what) => `${FR[stage] || stage}, ${what === "quality" ? "qualité" : "kgCO2e"}`],
   [/^(\D+?) (\d.*), by route$/, (_, name, dose) => `${FR[name] || name} ${dose}, selon la voie`],
   [/^([\d.,–]+) kgCO₂e per (kg|syringe|pen)$/, (_, n, u) => `${frNum(n)} kgCO₂e par ${{ kg: "kg", syringe: "seringue", pen: "stylo" }[u]}`],
@@ -214,7 +224,7 @@ function toFrench(en) {
 if (typeof require !== "undefined" && require.main === module) {
   const fs = require("node:fs"), assert = require("node:assert");
   const { DATA, SRC, GIVE } = new Function(fs.readFileSync(__dirname + "/data.js", "utf8") + ";return { DATA, SRC, GIVE }")();
-  const same = /^[\d\s.,–]*(mg|g|mL)?$/; // plain amounts such as "500 mg" read the same in both languages
+  const same = /^[\d\s.,–+]*(mg|µg|g|mL)?( \+ [\d.,]+ (mg|g))?$/; // plain amounts such as "500 mg" read the same in both languages
   const texts = new Set([
     ...DATA.flatMap(d => [d.cat, d.name, d.form, d.route, d.strength, d.unit, d.grp, d.text, d.note, d.scope, d.country, ...(d.breakdown || []).map(b => b[0])]),
     ...Object.values(SRC).flatMap(s => [s[4], s[5]]), ...Object.values(GIVE).map(g => g.text),

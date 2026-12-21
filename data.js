@@ -41,6 +41,7 @@ const GIVE = {
   bag:    { g: [140.4, 900],   src: ["lyon", "dge"],  text: "Low: tubing, compresses and antiseptic weighed in Lyon, catheter and transport not counted. High: official French value for any drip. The bag itself is counted in making the medicine." },
   vial:   { g: [254.9, 900],   src: ["lyon", "dge"],  text: "Low: tubing, saline bag, syringe, needle, compresses and antiseptic weighed in Lyon, catheter and transport not counted. High: official French value for any drip." },
   pump:   { g: [521, 900],     src: ["mars", "dge"],  text: "Low: syringe pump with a catheter already in place, Marseille. High: official French value for any drip. Counted once per ampoule or vial." },
+  prefilled: { g: [300, 300], src: ["dge"], text: "Official French value for a prefilled syringe or pen: compress, disinfectant, sharps bin and waste. The syringe itself is counted in making the medicine." },
   inject: { g: [400, 400],     src: ["dge"],          text: "Official French value for one injection with a syringe: syringe, needle, compress, disinfectant and waste." },
 };
 // One estimated entry: UK model for making it, French values for giving it.
@@ -80,6 +81,30 @@ const DATA = [
   est("Midazolam", "Syringe pump, ampoule", "Intravenous", "50 mg in 10 mL", [72.63, 72.63], "pump", ["MIDAZOLAM ACCORD 5 mg/ml, solution injectable", "68529120"], { unit: "ampoule" }),
   est("Noradrenaline", "Syringe pump, ampoule", "Intravenous", "4 mg of base in 4 mL", [37.14, 37.14], "pump", ["NORADRENALINE TARTRATE KALCEKS 2 mg/mL, solution à diluer pour perfusion", "69948865"], { unit: "ampoule", note: "2 mg/mL of tartrate, as sold in France, equals 1 mg/mL of base." }),
   est("Propofol", "Syringe pump, vial", "Intravenous", "500 mg in 50 mL", [156.28, 156.28], "pump", ["PROPOFOL KABI 10 mg/mL, émulsion injectable/pour perfusion", "66110981"], { unit: "vial" }),
+
+  // ---- intensive care: added December 2026, same method (UK model for making it, French values for giving it)
+  est("Clindamycin", "Capsules (2 × 300 mg)", "Oral", "600 mg", [494.1, 494.1], "oral", ["DALACINE 300 mg, gélule","60909099"], {grp: "Clindamycin 600 mg, by route"}),
+  est("Clindamycin", "Drip, ampoule to dilute", "Intravenous", "600 mg", [555.68, 555.68], "vial", ["CLINDAMYCINE KABI 600 mg/4 ml, solution injectable","63185288"], {grp: "Clindamycin 600 mg, by route"}),
+  est("Esomeprazole", "Tablet", "Oral", "40 mg", [30.79, 30.79], "oral", ["ESOMEPRAZOLE CRISTERS PHARMA 40 mg, comprimé gastro-résistant","62964589"], {grp: "Esomeprazole 40 mg, by route", note: "The UK value is for esomeprazole. The French tablet is esomeprazole magnesium."}),
+  est("Esomeprazole", "Injection, vial of powder", "Intravenous", "40 mg", [87.93, 87.93], "inject", ["ESOMEPRAZOLE SUN PHARMA 40 mg, poudre pour solution injectable/pour perfusion","60920487"], {grp: "Esomeprazole 40 mg, by route",note: "Counted as one injection with a syringe. Given as a drip it would be higher."}),
+  est("Ondansetron", "Tablet", "Oral", "4 mg", [5.21, 5.21], "oral", ["ZOPHREN 4 mg, comprimé pelliculé","60530882"], {grp: "Ondansetron 4 mg, by route"}),
+  est("Ondansetron", "Injection, ampoule", "Intravenous", "4 mg", [28.89, 28.89], "inject", ["ONDANSETRON KABI 2 mg/ml, solution injectable","61271062"], {grp: "Ondansetron 4 mg, by route"}),
+  est("Amoxicillin + clavulanic acid", "Drip, vial of powder", "Intravenous", "1 g + 200 mg", [835.47, 835.47], "vial", ["AMOXICILLINE/ACIDE CLAVULANIQUE SANDOZ 1 g/200 mg, poudre pour solution injectable/pour perfusion (I.V.)","62096413"], {unit: "vial"}),
+  est("Vancomycin", "Drip, vial of powder", "Intravenous", "500 mg", [349.98, 349.98], "vial", ["VANCOMYCINE HIKMA 500 mg, poudre pour solution à diluer pour perfusion","61113361"], {unit: "vial"}),
+  est("Gentamicin", "Drip, ampoule to dilute", "Intravenous", "80 mg in 2 mL", [50.98, 50.98], "vial", ["GENTAMICINE PANPHARMA 80 mg, solution injectable","67796693"], {unit: "ampoule"}),
+  est("Furosemide", "Injection, ampoule", "Intravenous", "20 mg in 2 mL", [30.38, 30.38], "inject", ["LASILIX 20 mg/2 ml, solution injectable en ampoule","66441419"], {unit: "ampoule"}),
+  est("Hydrocortisone", "Injection, vial of powder", "Intravenous", "100 mg", [213.17, 213.17], "inject", ["HYDROCORTISONE UPJOHN 100 mg, préparation injectable","61581417"], {unit: "vial"}),
+  est("Enoxaparin", "Prefilled syringe", "Subcutaneous", "40 mg in 0.4 mL", [202.21, 202.21], "prefilled", ["LOVENOX 4 000 UI (40 mg)/0,4 ml, solution injectable en seringue préremplie","60782303"], {unit: "syringe",note: "4,000 IU. The UK value includes the syringe."}),
+  est("Ketamine", "Syringe pump, ampoule", "Intravenous", "500 mg in 10 mL", [398.57, 398.57], "pump", ["KETAMINE RENAUDIN 50 mg/mL, solution injectable","63597509"], {unit: "ampoule"}),
+  est("Fentanyl", "Syringe pump, ampoule", "Intravenous", "500 µg in 10 mL", [47.29, 47.29], "pump", ["FENTANYL PIRAMAL 500 microgrammes/10 ml, solution injectable en ampoule","60720561"], {unit: "ampoule"}),
+  est("Dexmedetomidine", "Syringe pump, ampoule", "Intravenous", "200 µg in 2 mL", [25.34, 25.34], "pump", ["DEXDOR 100 microgrammes/ml, solution à diluer pour perfusion","64634939"], {unit: "ampoule"}),
+  est("Rocuronium", "Injection, ampoule", "Intravenous", "50 mg in 5 mL", [145.35, 145.35], "inject", ["ROCURONIUM B.BRAUN 10 mg/ml, solution injectable","64544979"], {unit: "ampoule"}),
+  est("Atracurium", "Injection, ampoule", "Intravenous", "50 mg in 5 mL", [176.24, 176.24], "inject", ["TRACRIUM 50 mg/5 ml (1 POUR CENT), solution injectable en ampoule","64773102"], {unit: "ampoule"}),
+  est("Suxamethonium", "Injection, ampoule", "Intravenous", "100 mg in 2 mL", [101.44, 101.44], "inject", ["CELOCURINE 50 mg/ml, solution injectable","68309829"], {unit: "ampoule"}),
+  est("Adrenaline", "Injection, ampoule", "Intravenous", "1 mg in 1 mL", [23.45, 23.45], "inject", ["ADRENALINE AGUETTANT 1 mg/ml, solution injectable en ampoule","61072758"], {unit: "ampoule", note: "The UK value is for adrenaline tartrate. The French ampoule contains adrenaline."}),
+  est("Dobutamine", "Syringe pump, ampoule", "Intravenous", "250 mg in 20 mL", [189.88, 189.88], "pump", ["DOBUTAMINE PANPHARMA 250 mg/20 ml, solution à diluer pour perfusion","66288464"], {unit: "ampoule"}),
+  est("Amiodarone", "Syringe pump, ampoule", "Intravenous", "150 mg in 3 mL", [152.27, 152.27], "pump", ["CORDARONE 150 mg/3 ml, solution injectable en ampoule (IV)","62305927"], {unit: "ampoule"}),
+  est("Haloperidol", "Injection, ampoule", "Intravenous or intramuscular", "5 mg in 1 mL", [23.48, 23.48], "inject", ["HALDOL 5 mg/ml, solution injectable en ampoule","65374654"], {unit: "ampoule"}),
 
   // ---- intensive care: nothing found yet
   ...["Insulin", "Heparin", "Remifentanil", "Vasopressin", "Piperacillin + tazobactam", "Potassium chloride", "Sodium chloride (saline)", "Glucose solution"]

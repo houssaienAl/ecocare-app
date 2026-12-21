@@ -11,7 +11,7 @@ const decode = b => { try { return new TextDecoder("utf-8", { fatal: true }).dec
 const read = f => decode(fs.readFileSync(__dirname + "/raw/" + f)).split(/\r?\n/).filter(Boolean).map(l => l.split("\t"));
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // salt and hydrate words, so that "CHLORHYDRATE DE MORPHINE" and "MORPHINE (SULFATE DE)" are both "morphine"
-const SALT = /\b(chlorhydrate|dichlorhydrate|bromhydrate|sulfate|phosphate|acetate|tartrate|bitartrate|maleate|mesilate|fumarate|citrate|succinate|lactate|nitrate|besilate|tosilate|sodique|disodique|potassique|calcique|magnesique|de|d|du|base|anhydre|\w*hydrate)\b/g;
+const SALT = /\b(chlorhydrate|dichlorhydrate|bromhydrate|chlorure|bromure|iodure|hemisuccinate|sulfate|phosphate|acetate|tartrate|bitartrate|maleate|mesilate|fumarate|citrate|succinate|lactate|nitrate|besilate|tosilate|sodique|disodique|potassique|calcique|magnesique|de|d|du|base|anhydre|\w*hydrate)\b/g;
 const substance = s => plain(s).replace(/[()',]/g, " ").replace(SALT, " ").replace(/\s+/g, " ").trim();
 
 const all = read("CIS_bdpm.txt");
