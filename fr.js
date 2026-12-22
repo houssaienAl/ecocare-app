@@ -20,6 +20,15 @@ const FR = {
   "No carbon data yet": "Pas encore de donnée carbone",
   "Active substance: {0}. No carbon footprint is available yet for this medicine.": "Substance active : {0}. Aucune empreinte carbone n'est encore disponible pour ce médicament.",
   "Source: Base de données publique des médicaments, update of {0}.": "Source : Base de données publique des médicaments, mise à jour du {0}.",
+  "Week": "Semaine", "One patient's week": "La semaine d'un patient", "Fictional example": "Exemple fictif",
+  "to show how it works: change the medicines, the times per day and the days to match a real prescription. Values are per dose from the app's data, so the same limits apply.": "pour montrer le fonctionnement : changez les médicaments, le nombre de prises par jour et les jours pour suivre une vraie prescription. Les valeurs sont celles des données de l'application, avec les mêmes limites.",
+  "Footprint per day": "Empreinte par jour", "Solid part: low estimate. Lighter part: up to the high estimate. Tap a day.": "Partie pleine : estimation basse. Partie claire : jusqu'à l'estimation haute. Touchez un jour.",
+  "See the figures": "Voir les chiffres", "What weighs most over the week": "Ce qui pèse le plus sur la semaine", "The week's prescription": "La prescription de la semaine",
+  "Add a medicine": "Ajouter un médicament", "Back to the example": "Revenir à l'exemple", "Day {0}": "Jour {0}", "D{0}": "J{0}", "Day": "Jour", "Low": "Bas", "High": "Haut",
+  "CO₂e over 7 days": "de CO₂e sur 7 jours", "CO₂e per day on average": "de CO₂e par jour en moyenne",
+  "comes from giving the medicines (drips, syringes, pumps), for the estimated lines": "vient de l'administration (perfusions, seringues, pousse-seringues), pour les lignes estimées",
+  "Add a medicine to see its footprint.": "Ajoutez un médicament pour voir son empreinte.", "Times a day": "Fois par jour", "From": "Du", "To": "Au",
+  "Switch to oral: saves {0} over these days": "Passer en oral : {0} de moins sur ces jours",
   "{0} options to compare": "{0} options à comparer", "Medicine compared": "Médicament comparé",
   "Lowest footprint: {0}": "Plus faible empreinte : {0}", "{0} times less CO₂e than the option “{1}”": "{0} fois moins de CO₂e que l'option « {1} »", "at least": "au moins",
   "A lower footprint does not mean a better treatment. Only a health professional can choose or change a medicine.": "Une empreinte plus faible ne veut pas dire un meilleur traitement. Seul un professionnel de santé peut choisir ou modifier un médicament.",
@@ -228,7 +237,7 @@ if (typeof require !== "undefined" && require.main === module) {
   const texts = new Set([
     ...DATA.flatMap(d => [d.cat, d.name, d.form, d.route, d.strength, d.unit, d.grp, d.text, d.note, d.scope, d.country, ...(d.breakdown || []).map(b => b[0])]),
     ...Object.values(SRC).flatMap(s => [s[4], s[5]]), ...Object.values(GIVE).map(g => g.text),
-    ...[...["app.js", "photo.js"].map(f => fs.readFileSync(__dirname + "/" + f, "utf8")).join("\n").matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)].map(m => JSON.parse(`"${m[1]}"`)),
+    ...[...["app.js", "photo.js", "week.js"].map(f => fs.readFileSync(__dirname + "/" + f, "utf8")).join("\n").matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)].map(m => JSON.parse(`"${m[1]}"`)),
   ].filter(x => x && !same.test(x)));
   const missing = [...texts].filter(x => toFrench(x) === undefined);
   assert.equal(toFrench("Levetiracetam 500 mg, by route"), "Lévétiracétam 500 mg, selon la voie");

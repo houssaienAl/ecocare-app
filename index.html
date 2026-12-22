@@ -24,6 +24,7 @@
   <a href="#compare" class="brand" data-keep>Eco<span>Care</span></a>
   <nav class="tabs" aria-label="Sections">
     <a href="#compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Compare</a>
+    <a href="#week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>Week</a>
     <a href="#calc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Calculator</a>
     <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data</a>
     <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>About</a>
@@ -67,6 +68,24 @@
     <div class="answer" id="answer" role="status"></div>
     <ol class="opts" id="cmp"></ol>
     <p class="note">Tap an option to see its details and source. <b>Study</b> means a published value, <b>Estimate</b> means calculated by us.</p>
+    <p class="advice">A lower footprint does not mean a better treatment. Only a health professional can choose or change a medicine.</p>
+  </section>
+
+  <!-- WEEK -->
+  <section class="view" id="week" hidden>
+    <h1>One patient's week</h1>
+    <p class="note"><b>Fictional example</b> to show how it works: change the medicines, the times per day and the days to match a real prescription. Values are per dose from the app's data, so the same limits apply.</p>
+    <div class="stats" id="weekStats"></div>
+    <h2>Footprint per day</h2>
+    <p class="note">Solid part: low estimate. Lighter part: up to the high estimate. Tap a day.</p>
+    <div class="daychart" id="dayChart"></div>
+    <p class="dayread" id="dayRead" role="status"></p>
+    <details class="import"><summary>See the figures</summary><table class="daytable" id="dayTable"></table></details>
+    <h2>What weighs most over the week</h2>
+    <div class="medchart" id="medChart"></div>
+    <h2>The week's prescription</h2>
+    <ul class="wlines" id="weekLines"></ul>
+    <div class="row"><button id="addLine">Add a medicine</button><button class="quiet" id="resetWeek">Back to the example</button></div>
     <p class="advice">A lower footprint does not mean a better treatment. Only a health professional can choose or change a medicine.</p>
   </section>
 
@@ -175,6 +194,7 @@
 <script src="names.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>
 <script src="photo.js" charset="utf-8"></script>
+<script src="week.js" charset="utf-8"></script>
 <script>
   // Offline + installable on GitHub Pages (https) and local testing. Inside Claude it silently does nothing.
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))

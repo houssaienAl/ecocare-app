@@ -25,6 +25,7 @@ It then opens like an app and works offline.
 | `app.js` | Comparison, calculator, data list and import |
 | `names.js` | The 3,500 French medicines the search and photo recognise (brands and substances), from the official Base de données publique des médicaments. Built by `build-names.js`: download the two files it names into `raw/` each month, then run `node build-names.js` |
 | `codes.json` | Box code (CIP13, read from the square DataMatrix or the bar code) -> medicine, about 21,000 codes. Built by `build-names.js`, fetched only when a photo shows a code |
+| `week.js` | One patient's week: daily footprint chart, week total, heaviest medicines, "switch to oral". Starts with a fictional patient |
 | `photo.js` | Finds a medicine from a photo of its box: first its barcode (zxing-wasm, MIT), then its name. The text is read on the device with Tesseract.js (Apache-2.0), loaded from jsDelivr on first use, so this part needs the internet. Run `node photo.js` to check the names |
 | `sw.js` | Offline support. Bump `CACHE` after each change |
 | `manifest.webmanifest`, `icon-*.png` | Makes it installable |

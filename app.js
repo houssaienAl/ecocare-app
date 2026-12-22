@@ -13,7 +13,8 @@ const num = el => parseFloat(el.value) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = kg => kg < 1 ? nf((kg * 1000).toFixed(kg < 0.01 ? 1 : 0)) + " gCO₂e" : nf(kg.toFixed(2)) + " kgCO₂e";
 const fmtG = g => g >= 1000 ? nf(+(g / 1000).toFixed(g >= 10000 ? 0 : 1)) + " kg" : nf(+g.toFixed(g < 10 ? 2 : 0)) + " g";
-const range = (d, k = 1) => (d.lt ? "< " : "") + (d.g[0] === d.g[1] ? fmtG(d.g[0] * k) : fmtG(d.g[0] * k) + " – " + fmtG(d.g[1] * k));
+// a range whose ends round to the same text shows one value
+const range = (d, k = 1) => { const [lo, hi] = [fmtG(d.g[0] * k), fmtG(d.g[1] * k)]; return (d.lt ? "< " : "") + (lo === hi ? lo : lo + " – " + hi); };
 const val = d => d.none ? t("No data yet") : d.g ? `${range(d)} CO₂e ${t("per")} ${t(d.unit || "dose")}` : t(d.text);
 const span = g => range({ g });
 // where a number comes from: a published study, an estimate, nothing, or the user's own file
@@ -39,7 +40,7 @@ let ALL = [];
 const rebuild = () => { ALL = [...DATA, ...mine]; };
 
 // ---------- views ----------
-const VIEWS = ["compare", "calc", "data", "about"];
+const VIEWS = ["compare", "week", "calc", "data", "about"];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "compare";
   VIEWS.forEach(id => $(id).hidden = id !== v);
