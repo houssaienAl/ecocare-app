@@ -206,8 +206,8 @@ label.stack select { width: 100%; }
 .wline .oral { background: var(--green-soft); color: var(--green); justify-self: start; text-align: left; }
 @media (max-width: 719px) { .mrow { grid-template-columns: 1fr; gap: 4px; } }
 
-#weekStats { grid-template-columns: 1fr 1fr; }
-#weekStats .stat b { font-size: clamp(1.1rem, 5vw, 1.6rem); white-space: nowrap; }
+#weekStats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#weekStats .stat b { font-size: clamp(1.1rem, 5vw, 1.6rem); }
 #weekStats .stat:last-child { grid-column: 1 / -1; }
 
 /* about */

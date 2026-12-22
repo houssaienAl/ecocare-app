@@ -53,6 +53,7 @@ When no study gives a value, `est()` in `data.js` adds two parts: making the med
 - De Jaegher et al. 2026, J Antimicrob Chemother (ciprofloxacin). https://doi.org/10.1093/jac/dkag163
 - Base de données publique des médicaments, update of 30 November 2026 (French product names, substances and CIS codes), Licence Ouverte. Reused without endorsement by the ANSM, the HAS or the UNCAM. https://base-donnees-publique.medicaments.gouv.fr
 
+- Davies et al. 2024, paracetamol 1 g by route, British Journal of Anaesthesia. https://doi.org/10.1016/j.bja.2023.11.053
 - Bounoure et al. 2025, *L'éco-prescription*, Annales Pharmaceutiques Françaises. https://doi.org/10.1016/j.pharma.2025.10.003
 - Ecovamed × The Shift Project 2025, emissions of active ingredients.
 - DGE 2025, *Méthodologie d'évaluation de l'empreinte carbone des médicaments*.

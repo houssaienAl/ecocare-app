@@ -24,6 +24,7 @@
 // key: [short name, title, url, year, scope, country]
 const SRC = {
   apf:   ["Bounoure et al. 2025", "L'éco-prescription, une nouvelle compétence majeure pour les professionnels de santé. Annales Pharmaceutiques Françaises (Ecovamed, OMEDIT Normandie)", "https://doi.org/10.1016/j.pharma.2025.10.003", 2025, "Varies with the study cited in the article", "France"],
+  davies: ["Davies et al. 2024", "Environmental and financial impacts of perioperative paracetamol use: a multicentre international life-cycle assessment. Br J Anaesth", "https://doi.org/10.1016/j.bja.2023.11.053", 2024, "Cradle to grave, includes the materials used to give it; excludes unused medicine", "UK, USA and Australia"],
   shift: ["Ecovamed × Shift Project 2025", "Estimation des émissions de gaz à effet de serre des principes actifs", "https://theshiftproject.org/app/uploads/2025/04/Annexe-II-Empreinte-carbone-des-principes-actifs-Ecovamed-x-The-Shift-Project-2501.pdf", 2025, "Cradle to factory gate, active ingredient only", "Consumed in France, made mostly in China and India"],
   dge:   ["DGE 2025", "Méthodologie d'évaluation de l'empreinte carbone des médicaments (Ecovamed)", "https://www.entreprises.gouv.fr/files/files/Publications/2025/Guide/15012025-methologie-carbone-medicaments.pdf", 2025, "Official default emission factor", "France"],
   morph: ["McAlister et al. 2016", "The environmental footprint of morphine: a life cycle assessment from opium poppy farming to the packaged drug. BMJ Open", "https://doi.org/10.1136/bmjopen-2016-013302", 2016, "Cradle to factory gate, excludes the infusion set", "Australia"],
@@ -54,9 +55,9 @@ const est = (name, form, route, strength, make, give, fr, more = {}) => ({
 
 const DATA = [
   // ---- intensive care: published studies
-  { cat: "Intensive care", name: "Paracetamol 1 g", form: "Tablet", route: "Oral", strength: "1 g", g: [38, 38], grp: "Paracetamol 1 g, by route", src: "apf" },
-  { cat: "Intensive care", name: "Paracetamol 1 g", form: "Oral liquid", route: "Oral", strength: "1 g", g: [151, 151], grp: "Paracetamol 1 g, by route", src: "apf" },
-  { cat: "Intensive care", name: "Paracetamol 1 g", form: "Solution for infusion", route: "Intravenous", strength: "1 g", g: [310, 628], grp: "Paracetamol 1 g, by route", note: "The range depends on the packaging and the administration devices.", src: "apf" },
+  { cat: "Intensive care", name: "Paracetamol 1 g", form: "Tablet", route: "Oral", strength: "1 g", g: [38, 38], grp: "Paracetamol 1 g, by route", src: "davies" },
+  { cat: "Intensive care", name: "Paracetamol 1 g", form: "Oral liquid", route: "Oral", strength: "1 g", g: [151, 151], grp: "Paracetamol 1 g, by route", src: "davies" },
+  { cat: "Intensive care", name: "Paracetamol 1 g", form: "Solution for infusion", route: "Intravenous", strength: "1 g", g: [310, 628], grp: "Paracetamol 1 g, by route", note: "Low: plastic vial. High: glass vial. A drip line used only for this medicine would add 342 g.", src: "davies" },
   { cat: "Intensive care", name: "Ciprofloxacin", form: "Tablet", route: "Oral", strength: "500 mg", g: [12.6, 12.6], grp: "Ciprofloxacin, 500 mg oral or 400 mg drip", fr: ["CIPROFLOXACINE ACCORD 500 mg, comprimé pelliculé", "63431715"],
     note: "Studies disagree on the active ingredient: the UK model gives about 229 g for the same tablet. Only compare values from the same study.", src: "cipro" },
   { cat: "Intensive care", name: "Ciprofloxacin", form: "Drip, ready-to-use bag", route: "Intravenous", strength: "400 mg", g: [900, 900], grp: "Ciprofloxacin, 500 mg oral or 400 mg drip", fr: ["CIPROFLOXACINE KABI 400 mg/200 ml, solution pour perfusion en poche", "61904596"],

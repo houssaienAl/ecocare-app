@@ -320,7 +320,6 @@ $("wipe").onclick = () => {
 // ---------- about ----------
 const renderAbout = () => {
 $("stats").innerHTML = [
-  ["29%", "Medicines' share of the carbon footprint of healthcare facilities"],
   ["9.1 Mt", "CO₂e per year from medicines in France, the largest source in a sector that emits 8% of national emissions"],
   ["1.46 kg", "CO₂e for the median box of oral medicine in France (12,316 medicines, 2024 study)"],
   ["88%", "Share of an IV morphine bag's footprint from sterilisation and packaging, not the molecule"],

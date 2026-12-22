@@ -45,7 +45,7 @@ function renderWeek() {
     [range({ g: week }), t("CO₂e over 7 days")],
     [range({ g: [week[0] / DAYS, week[1] / DAYS] }), t("CO₂e per day on average")],
     [giveShare == null ? "–" : t("{0}%", Math.round(giveShare * 100)), t("comes from giving the medicines (drips, syringes, pumps), for the estimated lines")],
-  ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
+  ].map(([v, l]) => `<div class="stat"><b>${esc(v).replaceAll(" ", "&nbsp;").replace("&nbsp;–&nbsp;", " – ")}</b><small>${esc(l)}</small></div>`).join("");
 
   // column chart: one column per day, the low value solid and the range above it lighter
   const top = niceMax(Math.max(...days.map(d => d[1]), 1)), ticks = [0, top / 2, top];
